@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nghệ Thuật Đan Dây - TikTok Live Interactive</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="stage-wrapper" id="stage">
+    <canvas id="fx-canvas"></canvas>
+    <div class="gift-alert" id="gift-alert"></div>
+    <button class="audio-unlock-hint" id="audio-unlock">🔊 Bấm 1 lần để bật âm thanh kéo chỉ &amp; giọng đọc</button>
+
+    <!-- PHAN TREN: TIEU DE & NGUOI DANG VE (KHONG CON MAT XEM, TU AN DEMO KHI LIVE) -->
+    <header class="top-header">
+      <div class="status-bar">
+        <div class="demo-pill" id="demo-pill">
+          <span class="demo-dot"></span>
+          <span>CHẾ ĐỘ DEMO</span>
+        </div>
+        <div class="stats-group">
+          <span class="stat-chip">🎨 Đã đan: <span id="drawn-count">0</span> tranh</span>
+        </div>
+      </div>
+
+      <div class="cta-banner">
+        <div class="cta-title">✨ NGHỆ THUẬT ĐAN DÂY AVATAR ✨</div>
+        <div class="cta-rules" id="cta-rules">
+          <span>💬 Comment để lên tranh</span>
+          <span class="rule-vip">🌹 Tặng quà vẽ NGAY &amp; SIÊU NÉT</span>
+        </div>
+      </div>
+
+      <div class="current-user-card" id="current-user-card">
+        <div class="user-left">
+          <div class="orig-avatar-wrap">
+            <img id="current-avatar" class="orig-avatar" src="" alt="Avatar" />
+          </div>
+          <div class="user-meta">
+            <div class="user-name-row">
+              <span class="user-nickname" id="current-nickname">Đang chờ người chơi...</span>
+              <span class="tier-badge badge-normal" id="current-badge">CHỜ</span>
+            </div>
+            <div class="user-trigger-text" id="current-trigger">Comment hoặc tặng quà để đan chân dung của bạn!</div>
+          </div>
+        </div>
+        <div class="progress-box">
+          <div class="progress-pct" id="progress-pct">0%</div>
+          <div class="progress-lines" id="progress-lines">0 / 0 sợi</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- KHUNG TRANH DAN DAY TRUNG TAM (TU CAN KICH THUOC KHONG BAO GIO BI CHE) -->
+    <main class="board-section" id="board-section">
+      <!-- Lop sau cua Vanh Dai Anh Sang Sao Tho 3D (luon ra phia sau khung tranh) -->
+      <canvas id="orbit-back-canvas"></canvas>
+      <div class="board-frame" id="board-frame">
+        <div class="board-inner" id="board-inner">
+          <canvas id="art-canvas" width="900" height="900"></canvas>
+          <canvas id="needle-canvas" width="900" height="900"></canvas>
+          <div class="light-sheen" id="light-sheen"></div>
+        </div>
+      </div>
+      <!-- Canvas phia truoc: ve Cuon Chi chay + lop truoc cua Vanh Dai Anh Sang Sao Tho 3D -->
+      <canvas id="spool-canvas"></canvas>
+      <div class="board-toast" id="board-toast">🧵 Đang kéo chỉ đan dây...</div>
+    </main>
+
+    <!-- PHAN DUOI: HANG DOI & PHONG TRANH -->
+    <footer class="bottom-panel">
+      <div class="section-card queue-card">
+        <div class="section-head">
+          <span>⏳ Hàng đợi tiếp theo (Tặng quà chen hàng)</span>
+          <span class="queue-count" id="queue-count">0 người</span>
+        </div>
+        <div class="queue-strip" id="queue-strip">
+          <span class="queue-empty">Chưa có ai chờ — Comment ngay để được đan dây!</span>
+        </div>
+      </div>
+
+      <div class="section-card gallery-card">
+        <div class="section-head">
+          <span>🖼️ Tranh đan dây vừa hoàn thành</span>
+          <span style="color:#f6c453;">HALL OF FAME</span>
+        </div>
+        <div class="gallery-strip" id="gallery-strip"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Canvas an dung de xu ly anh avatar do phan giai cao 300x300 -->
+  <canvas id="offscreen-canvas" width="300" height="300" style="display:none;"></canvas>
+
+  <script src="game.js"></script>
+</body>
+</html>

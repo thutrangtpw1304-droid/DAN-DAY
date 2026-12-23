@@ -1,0 +1,15 @@
+{
+  "name": "game-nghe-thuat-dan-day-tiktok",
+  "version": "1.0.0",
+  "description": "Game Livestream tuong tac TikTok - Nghe thuat Dan Day (String Art) ve Avatar nguoi xem",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "tiktok-live-connector": "^2.1.0",
+    "ws": "^8.18.0"
+  }
+}

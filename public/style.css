@@ -1,0 +1,625 @@
+:root {
+  --bg-deep: #0b0d14;
+  --bg-card: rgba(18, 22, 34, 0.88);
+  --border-soft: rgba(255, 255, 255, 0.11);
+  --gold: #f6c453;
+  --gold-glow: rgba(246, 196, 83, 0.45);
+  --pink: #fe2c55;
+  --cyan: #25f4ee;
+  --text-main: #f8fafc;
+  --text-dim: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0b0e18 0%, #111626 50%, #090b12 100%);
+  color: var(--text-main);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tran kin 100% khung doc + VUNG AN TOAN (Safe Zone) cho TikTok dien thoai:
+   chua tren/duoi/2 ben de khong bi zoom mat mep hay bi thanh comment & ranking che */
+.stage-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: calc(100vh * 9 / 14);
+  background:
+    radial-gradient(circle at 50% 44%, rgba(254, 44, 85, 0.13), transparent 55%),
+    radial-gradient(circle at 20% 15%, rgba(37, 244, 238, 0.09), transparent 45%),
+    radial-gradient(circle at 82% 85%, rgba(246, 196, 83, 0.11), transparent 50%),
+    linear-gradient(180deg, #0b0e18 0%, #111626 50%, #090b12 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75vh;
+  padding: 10vh 7.5% 15.5vh;
+  overflow: hidden;
+}
+
+.stage-wrapper.vip-mode {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(246, 196, 83, 0.22), transparent 58%),
+    radial-gradient(circle at 18% 12%, rgba(254, 44, 85, 0.15), transparent 45%),
+    linear-gradient(180deg, #120d05 0%, #171209 50%, #0a0804 100%);
+}
+
+/* Hieu ung phao giay / tia sang */
+#fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* === PHAN TREN: GON GANG, KHONG DE TRANH === */
+.top-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65vh;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 2.6vh;
+}
+
+/* Nhan DEMO chi hien khi CHUA ket noi Live, tu dong an khi dang Live that */
+.demo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+  font-size: clamp(9px, 1.25vh, 13px);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.demo-pill.hidden-on-live {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.demo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.stats-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: clamp(10px, 1.3vh, 13px);
+  color: #e2e8f0;
+}
+
+.stat-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-soft);
+  font-weight: 600;
+}
+
+.cta-banner {
+  background: linear-gradient(135deg, rgba(254, 44, 85, 0.22), rgba(37, 244, 238, 0.14));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 0.65vh 10px;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.cta-title {
+  font-size: clamp(13px, 2.05vh, 22px);
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #fff 0%, #fde68a 50%, #25f4ee 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cta-rules {
+  margin-top: 3px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: clamp(10px, 1.32vh, 14px);
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.rule-vip {
+  color: var(--gold);
+}
+
+/* === THONG TIN NGUOI DANG DUOC VE === */
+.current-user-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 0.85vh 11px;
+  z-index: 10;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.current-user-card.tier-priority {
+  border-color: rgba(254, 44, 85, 0.65);
+  box-shadow: 0 0 16px rgba(254, 44, 85, 0.22);
+}
+
+.current-user-card.tier-vip {
+  border-color: rgba(246, 196, 83, 0.85);
+  box-shadow: 0 0 22px rgba(246, 196, 83, 0.35);
+  background: linear-gradient(135deg, rgba(46, 33, 10, 0.92), rgba(20, 16, 8, 0.92));
+}
+
+.user-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.orig-avatar-wrap {
+  position: relative;
+  width: clamp(38px, 5.4vh, 56px);
+  height: clamp(38px, 5.4vh, 56px);
+  flex-shrink: 0;
+}
+
+.orig-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid var(--cyan);
+  background: #1e293b;
+}
+
+.tier-vip .orig-avatar {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px var(--gold-glow);
+}
+
+.tier-priority .orig-avatar {
+  border-color: var(--pink);
+}
+
+.user-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.user-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.user-nickname {
+  font-size: clamp(12px, 1.85vh, 19px);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tier-badge {
+  font-size: clamp(8px, 1.15vh, 11px);
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.badge-normal {
+  background: rgba(37, 244, 238, 0.16);
+  color: var(--cyan);
+  border: 1px solid rgba(37, 244, 238, 0.4);
+}
+
+.badge-priority {
+  background: rgba(254, 44, 85, 0.22);
+  color: #ff7a95;
+  border: 1px solid rgba(254, 44, 85, 0.55);
+}
+
+.badge-vip {
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+  color: #1c1202;
+}
+
+.user-trigger-text {
+  font-size: clamp(10px, 1.3vh, 13px);
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.progress-box {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.progress-pct {
+  font-size: clamp(15px, 2.3vh, 24px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan);
+}
+
+.tier-vip .progress-pct {
+  color: var(--gold);
+}
+
+.progress-lines {
+  font-size: clamp(9px, 1.15vh, 12px);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* === KHUNG TRANH DAN DAY TRUNG TAM (LUON NAM TRON VEN, HO TRO 3D SAO THO) === */
+.board-section {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  perspective: 950px;
+}
+
+#orbit-back-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.board-frame {
+  position: relative;
+  z-index: 12;
+  border-radius: 50%;
+  padding: 9px;
+  background: conic-gradient(from 0deg, #2c354d, #5c6b8f, #22293c, #7a8bb3, #2c354d);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.72),
+    inset 0 0 12px rgba(255, 255, 255, 0.2);
+  transition: box-shadow 0.45s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+  flex-shrink: 0;
+}
+
+.board-frame.vip-frame {
+  background: conic-gradient(from 0deg, #92400e, #fde047, #b45309, #fef08a, #92400e);
+  box-shadow:
+    0 0 38px rgba(246, 196, 83, 0.5),
+    0 16px 44px rgba(0, 0, 0, 0.8);
+}
+
+.board-frame.celebrating-3d {
+  box-shadow:
+    0 0 34px rgba(37, 244, 238, 0.55),
+    0 0 65px rgba(254, 44, 85, 0.32),
+    0 28px 55px rgba(0, 0, 0, 0.82);
+}
+
+.board-frame.vip-frame.celebrating-3d {
+  box-shadow:
+    0 0 42px rgba(253, 224, 71, 0.75),
+    0 0 85px rgba(245, 158, 11, 0.42),
+    0 28px 60px rgba(0, 0, 0, 0.88);
+}
+
+/* Anh sang pha le quet cheo mat tranh khi troi noi 3D */
+.light-sheen {
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    118deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.08) 44%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(253, 224, 71, 0.18) 54%,
+    transparent 64%
+  );
+  transform: translateX(-110%) rotate(8deg);
+  transition: opacity 0.3s ease;
+  mix-blend-mode: screen;
+}
+
+.board-frame.celebrating-3d .light-sheen {
+  opacity: 1;
+  animation: sheenSweep 2.4s ease-in-out infinite;
+}
+
+@keyframes sheenSweep {
+  0% { transform: translateX(-115%) rotate(8deg); }
+  55% { transform: translateX(115%) rotate(8deg); }
+  100% { transform: translateX(115%) rotate(8deg); }
+}
+
+.board-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f8f5ee;
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.22);
+}
+
+.board-inner.dark-board {
+  background: #09090d;
+  box-shadow: inset 0 0 30px rgba(246, 196, 83, 0.14);
+}
+
+#art-canvas, #needle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#needle-canvas {
+  pointer-events: none;
+}
+
+/* Canvas phu de ve Cuon Chi quay tron + soi chi keo sang kim */
+#spool-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 18;
+}
+
+.board-toast {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(10, 14, 24, 0.92);
+  border: 1px solid var(--gold);
+  color: #fff;
+  font-size: clamp(10px, 1.4vh, 15px);
+  font-weight: 800;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 25;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.board-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.gift-alert {
+  position: absolute;
+  top: 13%;
+  left: 50%;
+  transform: translateX(-50%) scale(0.85);
+  width: 88%;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(254, 44, 85, 0.95), rgba(245, 158, 11, 0.95));
+  color: #fff;
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(11px, 1.6vh, 17px);
+  box-shadow: 0 12px 35px rgba(254, 44, 85, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.gift-alert.visible {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* === PHAN DUOI: GON GANG, KHONG CHONG DE === */
+.bottom-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65vh;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.section-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 0.65vh 10px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: clamp(9px, 1.25vh, 12px);
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-bottom: 0.55vh;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.queue-count {
+  color: var(--cyan);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.queue-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  min-height: clamp(28px, 3.8vh, 40px);
+}
+
+.queue-empty {
+  font-size: clamp(10px, 1.3vh, 13px);
+  color: #64748b;
+  font-style: italic;
+}
+
+.queue-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+  max-width: 148px;
+}
+
+.queue-chip.tier-priority {
+  border-color: rgba(254, 44, 85, 0.65);
+  background: rgba(254, 44, 85, 0.14);
+}
+
+.queue-chip.tier-vip {
+  border-color: rgba(246, 196, 83, 0.85);
+  background: rgba(246, 196, 83, 0.18);
+}
+
+.queue-chip img {
+  width: clamp(20px, 2.8vh, 28px);
+  height: clamp(20px, 2.8vh, 28px);
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.queue-chip span {
+  font-size: clamp(10px, 1.25vh, 12px);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gallery-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+
+.gallery-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.gallery-thumb-wrap {
+  width: 100%;
+  max-width: 5.8vh;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #334155;
+}
+
+.gallery-thumb-wrap.vip {
+  border-color: var(--gold);
+  box-shadow: 0 0 10px rgba(246, 196, 83, 0.4);
+}
+
+.gallery-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery-name {
+  width: 100%;
+  text-align: center;
+  font-size: clamp(8px, 1.1vh, 11px);
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.audio-unlock-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid var(--cyan);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 50;
+  display: none;
+}

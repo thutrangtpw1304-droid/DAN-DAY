@@ -1,0 +1,23 @@
+{
+  "username": "taphoacolinh13",
+  "apiKey": "euler_Dsi0VMKGm9g2UfpZUyzT8ZT8z6COe16vC8U1RtW9eK8",
+  "allowComment": true,
+  "allowGift": true,
+  "allowFollow": false,
+  "triggerKeyword": "",
+  "minGiftCoins": 1,
+  "vipCoins": 10,
+  "vipInterrupt": false,
+  "numPins": 360,
+  "normalLines": 3000,
+  "priorityLines": 3200,
+  "vipLines": 4500,
+  "drawSpeed": 500,
+  "styleMode": "auto",
+  "soundEnabled": true,
+  "soundVolume": 0.45,
+  "voiceEnabled": true,
+  "voiceVolume": 0.9,
+  "holdFinishedSec": 4.5,
+  "autoDemoWhenIdle": false
+}
